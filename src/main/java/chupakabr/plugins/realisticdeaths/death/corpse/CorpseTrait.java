@@ -44,9 +44,7 @@ public class CorpseTrait extends Trait {
 
     @Override
     public void onSpawn() {
-        super.onSpawn();
-
-        CorpseManager.getCorpses().add(npc);
+        CorpseManager.get().getCorpses().add(npc);
 
         var entity = (Player) npc.getEntity();
         GSitAPI.startCrawl(entity);
@@ -55,7 +53,6 @@ public class CorpseTrait extends Trait {
 
     @Override
     public void save(DataKey key) {
-        super.save(key);
         key.setLong("timer", timer);
     }
 
@@ -64,30 +61,12 @@ public class CorpseTrait extends Trait {
         this.timer = key.getLong("timer");
     }
 
-    @Override
-    public void onDespawn() {
-        super.onDespawn();
-
-        var entity = npc.getEntity();
-
-        var inventory = getInventoryTrait().getContents();
-        var equipment = getEquipmentTrait().getEquipment();
-
-        var a = Arrays.stream(inventory).filter(Objects::nonNull);
-        var b = Arrays.stream(equipment).filter(Objects::nonNull);
-        var items = Stream.concat(a, b).toList();
-
-        items.forEach(item -> entity.getWorld().dropItemNaturally(entity.getLocation(), item));
-
-        CorpseManager.getCorpses().remove(npc);
-    }
-
     @EventHandler
     public void NPCClick(NPCRightClickEvent event) {
         var player = event.getClicker();
 
         if (player.isSneaking()) {
-            Equipment equipment = getEquipmentTrait();
+            var equipment = getEquipmentTrait();
 
             for (int i = 1; i <= 5; i++) {
                 if (equipment.get(i) != null) {
@@ -99,13 +78,26 @@ public class CorpseTrait extends Trait {
             
             update();
         } else {
-            getInventoryTrait().openInventory(player);
+            event.getNPC().getOrAddTrait(Inventory.class).openInventory(player);
         }
     }
 
     @Override
     public void run() {
         if (timer <= 0) {
+            var entity = npc.getEntity();
+
+            var inventory = getInventoryTrait().getContents();
+            var equipment = getEquipmentTrait().getEquipment();
+
+            var a = Arrays.stream(inventory).filter(Objects::nonNull);
+            var b = Arrays.stream(equipment).filter(Objects::nonNull);
+            var items = Stream.concat(a, b).toList();
+
+            items.forEach(item -> entity.getWorld().dropItemNaturally(entity.getLocation(), item));
+
+            CorpseManager.get().getCorpses().remove(npc);
+
             this.npc.destroy();
         } else {
             timer--;

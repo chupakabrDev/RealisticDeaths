@@ -6,6 +6,7 @@ import net.citizensnpcs.api.npc.NPC;
 import net.citizensnpcs.api.trait.trait.Equipment;
 import net.citizensnpcs.api.trait.trait.Inventory;
 import net.citizensnpcs.trait.Gravity;
+import org.bukkit.Bukkit;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -16,15 +17,22 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
 public class CorpseManager {
-    @Getter
-    private static final List<NPC> corpses = new ArrayList<>();
+    private final List<NPC> corpses = new ArrayList<>();
+    private static CorpseManager instance;
+
+    public static CorpseManager get() {
+        if (instance == null) instance = new CorpseManager();
+
+        return instance;
+    }
 
     private CorpseManager() {
         // util
     }
 
-    public static void spawnCorpse(Player player) {
+    public void spawnCorpse(Player player) {
         var npc = CitizensAPI.getNPCRegistry().createNPC(EntityType.PLAYER, player.getName());
 
         Equipment equipmentTrait = npc.getOrAddTrait(Equipment.class);
@@ -41,11 +49,11 @@ public class CorpseManager {
         npc.spawn(player.getLocation());
     }
 
-    private static ItemStack check(@Nullable ItemStack item) {
-        return item == null || item.getEnchantments().containsKey(Enchantment.VANISHING_CURSE) ? null: item;
+    private ItemStack check(@Nullable ItemStack item) {
+        return item == null || item.getEnchantments().containsKey(Enchantment.VANISHING_CURSE) ? null : item;
     }
 
-    private static ItemStack[] check(@NotNull ItemStack[] items) {
+    private ItemStack[] check(@NotNull ItemStack[] items) {
         for (int i = 0; i < items.length; i++) {
             items[i] = check(items[i]);
         }

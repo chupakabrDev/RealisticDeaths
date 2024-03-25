@@ -27,7 +27,7 @@ public class MyListener implements Listener {
         event.getDrops().clear();
 
         var player = event.getEntity();
-        CorpseManager.spawnCorpse(player);
+        CorpseManager.get().spawnCorpse(player);
     }
 
     @EventHandler
@@ -51,7 +51,7 @@ public class MyListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onCloseInventory(InventoryCloseEvent event) {
-        var corpse = Utils.findByProperty(CorpseManager.getCorpses(), npc -> {
+        var corpse = Utils.findByProperty(CorpseManager.get().getCorpses(), npc -> {
             var view = npc.getOrAddTrait(Inventory.class).getInventoryView();
             return view != null && view.equals(event.getInventory());
         });
