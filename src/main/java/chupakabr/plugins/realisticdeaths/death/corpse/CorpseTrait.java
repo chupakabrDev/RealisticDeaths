@@ -90,6 +90,8 @@ public class CorpseTrait extends Trait {
             var inventory = getInventoryTrait().getContents();
             var equipment = getEquipmentTrait().getEquipment();
 
+            equipment[0] = null;
+
             var a = Arrays.stream(inventory).filter(Objects::nonNull);
             var b = Arrays.stream(equipment).filter(Objects::nonNull);
             var items = Stream.concat(a, b).toList();

@@ -22,4 +22,9 @@ public final class RealisticDeaths extends JavaPlugin {
 
         CitizensAPI.getTraitFactory().registerTrait(TraitInfo.create(CorpseTrait.class));
     }
+
+    @Override
+    public void onDisable() {
+        CitizensAPI.getTraitFactory().deregisterTrait(TraitInfo.create(CorpseTrait.class));
+    }
 }
