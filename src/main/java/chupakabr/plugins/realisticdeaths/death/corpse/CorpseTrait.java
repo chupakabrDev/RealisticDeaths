@@ -66,7 +66,7 @@ public class CorpseTrait extends Trait {
         var player = event.getClicker();
 
         if (player.isSneaking()) {
-            var equipment = getEquipmentTrait();
+            var equipment = event.getNPC().getOrAddTrait(Equipment.class);
 
             for (int i = 1; i <= 5; i++) {
                 if (equipment.get(i) != null) {
