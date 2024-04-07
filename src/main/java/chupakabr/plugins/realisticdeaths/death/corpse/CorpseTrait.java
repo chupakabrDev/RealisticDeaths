@@ -9,6 +9,7 @@ import net.citizensnpcs.api.trait.TraitName;
 import net.citizensnpcs.api.trait.trait.Equipment;
 import net.citizensnpcs.api.trait.trait.Inventory;
 import net.citizensnpcs.api.util.DataKey;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 
@@ -24,7 +25,7 @@ public class CorpseTrait extends Trait {
     public CorpseTrait() {
         super("corpse");
     }
-    
+
     public void update() {
         var inventory = getInventoryTrait().getContents();
         var equipment = getEquipmentTrait().getEquipment();
@@ -33,11 +34,11 @@ public class CorpseTrait extends Trait {
             npc.destroy();
         }
     }
-    
+
     private Inventory getInventoryTrait() {
         return npc.getOrAddTrait(Inventory.class);
     }
-    
+
     private Equipment getEquipmentTrait() {
         return npc.getOrAddTrait(Equipment.class);
     }
@@ -69,13 +70,18 @@ public class CorpseTrait extends Trait {
             var equipment = event.getNPC().getOrAddTrait(Equipment.class);
 
             for (int i = 1; i <= 5; i++) {
-                if (equipment.get(i) != null) {
-                    player.getInventory().addItem(equipment.get(i));
-                    equipment.set(i, null);
-                    break;
-                }
+                if (equipment.get(i) == null) continue;
+                var inv = player.getInventory();
+                var item = equipment.get(i);
+
+                if (Arrays.stream(inv.getStorageContents()).noneMatch(Objects::isNull)) {
+                    player.getWorld().dropItemNaturally(player.getLocation(), item);
+                } else inv.addItem(item);
+
+                equipment.set(i, null);
+                break;
             }
-            
+
             update();
         } else {
             event.getNPC().getOrAddTrait(Inventory.class).openInventory(player);
