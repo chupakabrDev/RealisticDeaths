@@ -4,7 +4,6 @@ import chupakabr.plugins.realisticdeaths.RealisticDeaths;
 import chupakabr.plugins.realisticdeaths.data.Config;
 import dev.geco.gsit.api.GSitAPI;
 import lombok.val;
-import net.citizensnpcs.api.CitizensAPI;
 import net.citizensnpcs.api.event.NPCRightClickEvent;
 import net.citizensnpcs.api.persistence.Persist;
 import net.citizensnpcs.api.trait.Trait;
@@ -12,11 +11,7 @@ import net.citizensnpcs.api.trait.TraitName;
 import net.citizensnpcs.api.trait.trait.Equipment;
 import net.citizensnpcs.api.trait.trait.Inventory;
 import net.citizensnpcs.api.util.DataKey;
-import net.citizensnpcs.trait.EntityPoseTrait;
-import net.citizensnpcs.util.PlayerAnimation;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Pose;
 import org.bukkit.event.EventHandler;
 
 import java.util.Arrays;
@@ -97,18 +92,10 @@ public class CorpseTrait extends Trait {
 
     @Override
     public void run() {
-        val player = (Player) npc.getEntity();
-        if (player == null) return;
-        val location = player.getLocation();
-        val block = location.getBlock();
-        val blockType = block.getType();
-
-//        if (blockType.equals(Material.AIR)) {
-//            GSitAPI.startCrawl(player);
-//            PlayerAnimation.SLEEP.play(player);
-//        } else GSitAPI.createPose(block, player, Pose.SWIMMING);
-
         if (timer <= 0) {
+            val player = (Player) npc.getEntity();
+            val location = player.getLocation();
+
             val inventory = getInventoryTrait().getContents();
             val equipment = getEquipmentTrait().getEquipment();
 

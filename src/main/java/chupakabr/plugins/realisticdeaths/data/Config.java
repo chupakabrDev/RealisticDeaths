@@ -5,10 +5,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 
 public class Config {
 
-    public static String getString(String path) {
-        return getCfg().getString(path, "");
-    }
-
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public static boolean getBoolean(String path) {
         return getCfg().getBoolean(path, false);
     }
