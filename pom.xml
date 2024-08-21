@@ -6,7 +6,7 @@
 
   <groupId>chupakabr.plugins</groupId>
   <artifactId>RealisticDeaths</artifactId>
-  <version>0.2.3</version>
+  <version>0.3.0</version>
   <packaging>jar</packaging>
 
   <name>RealisticDeaths</name>
@@ -87,7 +87,7 @@
       <dependency>
           <groupId>org.spigotmc</groupId>
           <artifactId>spigot-api</artifactId>
-          <version>1.20.4-R0.1-SNAPSHOT</version>
+          <version>1.21-R0.1-SNAPSHOT</version>
           <scope>provided</scope>
       </dependency>
 
@@ -108,13 +108,13 @@
       <dependency>
           <groupId>net.citizensnpcs</groupId>
           <artifactId>citizens-main</artifactId>
-          <version>2.0.33-SNAPSHOT</version>
+          <version>2.0.35-SNAPSHOT</version>
           <scope>provided</scope>
       </dependency>
 
       <dependency>
-          <groupId>com.github.Gecolay.GSit</groupId>
-          <artifactId>core</artifactId>
+          <groupId>dev.geco</groupId>
+          <artifactId>gsit</artifactId>
           <version>LATEST</version>
           <scope>provided</scope>
       </dependency>

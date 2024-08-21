@@ -1,7 +1,10 @@
 package chupakabr.plugins.realisticdeaths.death.corpse;
 
+import chupakabr.plugins.realisticdeaths.RealisticDeaths;
 import chupakabr.plugins.realisticdeaths.data.Config;
 import dev.geco.gsit.api.GSitAPI;
+import lombok.val;
+import net.citizensnpcs.api.CitizensAPI;
 import net.citizensnpcs.api.event.NPCRightClickEvent;
 import net.citizensnpcs.api.persistence.Persist;
 import net.citizensnpcs.api.trait.Trait;
@@ -9,7 +12,11 @@ import net.citizensnpcs.api.trait.TraitName;
 import net.citizensnpcs.api.trait.trait.Equipment;
 import net.citizensnpcs.api.trait.trait.Inventory;
 import net.citizensnpcs.api.util.DataKey;
+import net.citizensnpcs.trait.EntityPoseTrait;
+import net.citizensnpcs.util.PlayerAnimation;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Pose;
 import org.bukkit.event.EventHandler;
 
 import java.util.Arrays;
@@ -45,10 +52,8 @@ public class CorpseTrait extends Trait {
     @Override
     public void onSpawn() {
         CorpseManager.get().getCorpses().add(npc);
-
-        var entity = (Player) npc.getEntity();
-        GSitAPI.startCrawl(entity);
-        GSitAPI.setCanPlayerSit(entity, false);
+        var player = (Player) npc.getEntity();
+        if (RealisticDeaths.isGSitEnabled()) GSitAPI.setCanPlayerSit(player, false);
     }
 
     @Override
@@ -59,11 +64,14 @@ public class CorpseTrait extends Trait {
     @Override
     public void load(DataKey key) {
         this.timer = key.getLong("timer");
+
+        var player = (Player) npc.getEntity();
+        if (RealisticDeaths.isGSitEnabled()) GSitAPI.setCanPlayerSit(player, false);
     }
 
     @EventHandler
     public void NPCClick(NPCRightClickEvent event) {
-        var player = event.getClicker();
+        val player = event.getClicker();
 
         if (player.isSneaking()) {
             var equipment = event.getNPC().getOrAddTrait(Equipment.class);
@@ -89,19 +97,28 @@ public class CorpseTrait extends Trait {
 
     @Override
     public void run() {
-        if (timer <= 0) {
-            var entity = npc.getEntity();
+        val player = (Player) npc.getEntity();
+        if (player == null) return;
+        val location = player.getLocation();
+        val block = location.getBlock();
+        val blockType = block.getType();
 
-            var inventory = getInventoryTrait().getContents();
-            var equipment = getEquipmentTrait().getEquipment();
+//        if (blockType.equals(Material.AIR)) {
+//            GSitAPI.startCrawl(player);
+//            PlayerAnimation.SLEEP.play(player);
+//        } else GSitAPI.createPose(block, player, Pose.SWIMMING);
+
+        if (timer <= 0) {
+            val inventory = getInventoryTrait().getContents();
+            val equipment = getEquipmentTrait().getEquipment();
 
             equipment[0] = null;
 
-            var a = Arrays.stream(inventory).filter(Objects::nonNull);
-            var b = Arrays.stream(equipment).filter(Objects::nonNull);
-            var items = Stream.concat(a, b).toList();
+            val a = Arrays.stream(inventory).filter(Objects::nonNull);
+            val b = Arrays.stream(equipment).filter(Objects::nonNull);
+            val items = Stream.concat(a, b).toList();
 
-            items.forEach(item -> entity.getWorld().dropItemNaturally(entity.getLocation(), item));
+            items.forEach(item -> player.getWorld().dropItemNaturally(location, item));
 
             CorpseManager.get().getCorpses().remove(npc);
 

@@ -23,10 +23,13 @@ public class MyListener implements Listener {
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
         if (!Config.getBoolean("corpse.enable")) return;
+
+        var player = event.getEntity();
+        player.addScoreboardTag("death");
+
         if (event.getDrops().isEmpty()) return;
         event.getDrops().clear();
 
-        var player = event.getEntity();
         CorpseManager.get().spawnCorpse(player);
     }
 
@@ -35,6 +38,8 @@ public class MyListener implements Listener {
         if (!Config.getBoolean("bad-respawn")) return;
 
         var player = event.getPlayer();
+        if (!player.getScoreboardTags().contains("death")) return;
+        player.removeScoreboardTag("death");
 
         Bukkit.getScheduler().runTaskLater(RealisticDeaths.getInstance(), () -> {
             player.setHealth(2.0);
@@ -42,7 +47,7 @@ public class MyListener implements Listener {
 
             var effects = List.of(
                     new PotionEffect(PotionEffectType.DARKNESS, 20 * 5, 1),
-                    new PotionEffect(PotionEffectType.CONFUSION, 20 * 10, 1)
+                    new PotionEffect(PotionEffectType.NAUSEA, 20 * 10, 1)
             );
 
             player.addPotionEffects(effects);

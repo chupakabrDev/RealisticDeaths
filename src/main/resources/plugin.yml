@@ -1,7 +1,8 @@
 name: RealisticDeaths
 version: '${project.version}'
 main: chupakabr.plugins.realisticdeaths.RealisticDeaths
-api-version: '1.20'
+api-version: '1.21'
 depend:
   - Citizens
+softdepend:
   - GSit

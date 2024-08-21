@@ -5,6 +5,7 @@ import net.citizensnpcs.api.CitizensAPI;
 import net.citizensnpcs.api.npc.NPC;
 import net.citizensnpcs.api.trait.trait.Equipment;
 import net.citizensnpcs.api.trait.trait.Inventory;
+import net.citizensnpcs.trait.EntityPoseTrait;
 import net.citizensnpcs.trait.Gravity;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
@@ -42,7 +43,8 @@ public class CorpseManager {
         equipmentTrait.set(5, check(player.getInventory().getItemInOffHand()));
 
         npc.getOrAddTrait(Inventory.class).setContents(check(player.getInventory().getContents()));
-        npc.getOrAddTrait(Gravity.class).gravitate(false);
+        npc.getOrAddTrait(EntityPoseTrait.class).setPose(EntityPoseTrait.EntityPose.SWIMMING);
+        npc.getOrAddTrait(Gravity.class).setHasGravity(true);
         npc.getOrAddTrait(CorpseTrait.class);
 
         npc.spawn(player.getLocation());

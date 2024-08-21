@@ -27,4 +27,8 @@ public final class RealisticDeaths extends JavaPlugin {
     public void onDisable() {
         CitizensAPI.getTraitFactory().deregisterTrait(TraitInfo.create(CorpseTrait.class));
     }
+
+    public static boolean isGSitEnabled() {
+        return Bukkit.getPluginManager().getPlugin("GSit") != null;
+    }
 }
