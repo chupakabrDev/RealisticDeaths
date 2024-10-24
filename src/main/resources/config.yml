@@ -1,9 +1,26 @@
-# будет ли при возрождении игрока уменьшенное количество здоровья, еды и накладываться негативные эффекты
-bad-respawn: true
-
-# настройка трупов
-corpse:
-  # будут ли появляться трупы после смерти игрока
+# будет ли при возрождении игрока кастомные количество здоровья, еды и накладываться эффекты из списка ниже
+custom-respawn:
   enable: true
-  # время существования трупа, после истечения которого труп пропадет и все вещи выпадут в мир, в тиках
-  lifetime: 1200
+  # уровень здоровья при спавне
+  respawn-health: 1.0
+  # уровень голода при спавне
+  respawn-food: 6
+  # эффекты, которые будут выдаваться игроку при спавне
+  # https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/potion/PotionEffect.html#%3Cinit%3E(org.bukkit.potion.PotionEffectType,int,int,boolean,boolean,boolean)
+  respawn-effects:
+    # нижний регистр
+    - effect: "darkness"
+      duration: 100
+      amplifier: 1
+      ambient: false
+      has-particles: false
+      has-icon: false
+    - effect: "nausea"
+      duration: 200
+      amplifier: 1
+      ambient: false
+      has-particles: false
+      has-icon: false
+
+# время существования трупа, после истечения которого труп пропадет и все вещи выпадут в мир, в тиках
+corpse-lifetime: 1200

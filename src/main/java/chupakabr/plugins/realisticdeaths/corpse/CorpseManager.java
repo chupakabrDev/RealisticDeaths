@@ -1,4 +1,4 @@
-package chupakabr.plugins.realisticdeaths.death.corpse;
+package chupakabr.plugins.realisticdeaths.corpse;
 
 import lombok.Getter;
 import net.citizensnpcs.api.CitizensAPI;
@@ -54,7 +54,7 @@ public class CorpseManager {
         return item == null || item.getEnchantments().containsKey(Enchantment.VANISHING_CURSE) ? null : item;
     }
 
-    private ItemStack[] check(@NotNull ItemStack[] items) {
+    private ItemStack[] check(ItemStack @NotNull [] items) {
         for (int i = 0; i < items.length; i++) {
             items[i] = check(items[i]);
         }

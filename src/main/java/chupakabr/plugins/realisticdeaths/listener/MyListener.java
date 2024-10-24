@@ -1,9 +1,9 @@
 package chupakabr.plugins.realisticdeaths.listener;
 
 import chupakabr.plugins.realisticdeaths.RealisticDeaths;
-import chupakabr.plugins.realisticdeaths.data.Config;
-import chupakabr.plugins.realisticdeaths.death.corpse.CorpseManager;
-import chupakabr.plugins.realisticdeaths.death.corpse.CorpseTrait;
+import chupakabr.plugins.realisticdeaths.corpse.CorpseManager;
+import chupakabr.plugins.realisticdeaths.corpse.CorpseTrait;
+import lombok.val;
 import net.citizensnpcs.api.trait.trait.Inventory;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
@@ -12,19 +12,12 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
-import plugins.util.Utils;
-
-import java.util.List;
 
 public class MyListener implements Listener {
 
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
-        if (!Config.getBoolean("corpse.enable")) return;
-
-        var player = event.getEntity();
+        val player = event.getEntity();
         player.addScoreboardTag("death");
 
         if (event.getDrops().isEmpty()) return;
@@ -35,31 +28,26 @@ public class MyListener implements Listener {
 
     @EventHandler
     public void onPlayerRespawn(PlayerRespawnEvent event) {
-        if (!Config.getBoolean("bad-respawn")) return;
+        if (!RealisticDeaths.cfg().getBoolean("custom-respawn.enable")) return;
 
-        var player = event.getPlayer();
+        val player = event.getPlayer();
         if (!player.getScoreboardTags().contains("death")) return;
         player.removeScoreboardTag("death");
 
         Bukkit.getScheduler().runTaskLater(RealisticDeaths.getInstance(), () -> {
-            player.setHealth(2.0);
-            player.setFoodLevel(6);
+            player.setHealth(RealisticDeaths.cfg().getDouble("custom-respawn.respawn-health"));
+            player.setFoodLevel(RealisticDeaths.cfg().getInt("custom-respawn.respawn-food"));
 
-            var effects = List.of(
-                    new PotionEffect(PotionEffectType.DARKNESS, 20 * 5, 1),
-                    new PotionEffect(PotionEffectType.NAUSEA, 20 * 10, 1)
-            );
-
-            player.addPotionEffects(effects);
+            player.addPotionEffects(RealisticDeaths.cfg().gerEffectList("custom-respawn.respawn-effects"));
         }, 5);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onCloseInventory(InventoryCloseEvent event) {
-        var corpse = Utils.findByProperty(CorpseManager.get().getCorpses(), npc -> {
-            var view = npc.getOrAddTrait(Inventory.class).getInventoryView();
+        val corpse = CorpseManager.get().getCorpses().stream().filter(npc -> {
+            val view = npc.getOrAddTrait(Inventory.class).getInventoryView();
             return view != null && view.equals(event.getInventory());
-        });
+        }).findFirst().orElse(null);
 
         if (corpse == null) return;
 

@@ -1,7 +1,6 @@
-package chupakabr.plugins.realisticdeaths.death.corpse;
+package chupakabr.plugins.realisticdeaths.corpse;
 
 import chupakabr.plugins.realisticdeaths.RealisticDeaths;
-import chupakabr.plugins.realisticdeaths.data.Config;
 import dev.geco.gsit.api.GSitAPI;
 import lombok.val;
 import net.citizensnpcs.api.event.NPCRightClickEvent;
@@ -21,15 +20,15 @@ import java.util.stream.Stream;
 @TraitName("corpse")
 public class CorpseTrait extends Trait {
     @Persist("realisticcorpse.corpse")
-    private long timer = Config.getLong("corpse.lifetime");
+    private long timer = RealisticDeaths.cfg().getLong("corpse-lifetime");
 
     public CorpseTrait() {
         super("corpse");
     }
 
     public void update() {
-        var inventory = getInventoryTrait().getContents();
-        var equipment = getEquipmentTrait().getEquipment();
+        val inventory = getInventoryTrait().getContents();
+        val equipment = getEquipmentTrait().getEquipment();
 
         if (Stream.concat(Arrays.stream(inventory), Arrays.stream(equipment)).allMatch(Objects::isNull)) {
             npc.destroy();
@@ -47,7 +46,7 @@ public class CorpseTrait extends Trait {
     @Override
     public void onSpawn() {
         CorpseManager.get().getCorpses().add(npc);
-        var player = (Player) npc.getEntity();
+        val player = (Player) npc.getEntity();
         if (RealisticDeaths.isGSitEnabled()) GSitAPI.setCanPlayerSit(player, false);
     }
 
@@ -60,7 +59,7 @@ public class CorpseTrait extends Trait {
     public void load(DataKey key) {
         this.timer = key.getLong("timer");
 
-        var player = (Player) npc.getEntity();
+        val player = (Player) npc.getEntity();
         if (RealisticDeaths.isGSitEnabled()) GSitAPI.setCanPlayerSit(player, false);
     }
 
@@ -69,12 +68,12 @@ public class CorpseTrait extends Trait {
         val player = event.getClicker();
 
         if (player.isSneaking()) {
-            var equipment = event.getNPC().getOrAddTrait(Equipment.class);
+            val equipment = event.getNPC().getOrAddTrait(Equipment.class);
 
             for (int i = 1; i <= 5; i++) {
                 if (equipment.get(i) == null) continue;
-                var inv = player.getInventory();
-                var item = equipment.get(i);
+                val inv = player.getInventory();
+                val item = equipment.get(i);
 
                 if (Arrays.stream(inv.getStorageContents()).noneMatch(Objects::isNull)) {
                     player.getWorld().dropItemNaturally(player.getLocation(), item);
