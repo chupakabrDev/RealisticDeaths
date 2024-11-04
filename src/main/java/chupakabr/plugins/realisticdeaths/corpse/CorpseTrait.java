@@ -64,7 +64,7 @@ public class CorpseTrait extends Trait {
     }
 
     @EventHandler
-    public void NPCClick(NPCRightClickEvent event) {
+    public void onNPCClick(NPCRightClickEvent event) {
         val player = event.getClicker();
 
         if (player.isSneaking()) {

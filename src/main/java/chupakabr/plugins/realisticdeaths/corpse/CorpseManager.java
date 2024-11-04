@@ -6,7 +6,9 @@ import net.citizensnpcs.api.npc.NPC;
 import net.citizensnpcs.api.trait.trait.Equipment;
 import net.citizensnpcs.api.trait.trait.Inventory;
 import net.citizensnpcs.trait.EntityPoseTrait;
+import net.citizensnpcs.trait.GameModeTrait;
 import net.citizensnpcs.trait.Gravity;
+import org.bukkit.GameMode;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -44,6 +46,7 @@ public class CorpseManager {
 
         npc.getOrAddTrait(Inventory.class).setContents(check(player.getInventory().getContents()));
         npc.getOrAddTrait(EntityPoseTrait.class).setPose(EntityPoseTrait.EntityPose.SWIMMING);
+        npc.getOrAddTrait(GameModeTrait.class).setGameMode(GameMode.CREATIVE); // чтобы на npc не аргились монстры
         npc.getOrAddTrait(Gravity.class).setHasGravity(true);
         npc.getOrAddTrait(CorpseTrait.class);
 

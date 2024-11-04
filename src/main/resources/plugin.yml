@@ -1,5 +1,5 @@
 name: RealisticDeaths
-version: '1.0.0-SNAPSHOT'
+version: '1.1.1'
 main: chupakabr.plugins.realisticdeaths.RealisticDeaths
 api-version: '1.21'
 author: chupakabr
