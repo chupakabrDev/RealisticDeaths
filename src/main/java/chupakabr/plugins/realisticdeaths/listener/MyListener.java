@@ -1,6 +1,7 @@
 package chupakabr.plugins.realisticdeaths.listener;
 
 import chupakabr.plugins.realisticdeaths.RealisticDeaths;
+import chupakabr.plugins.realisticdeaths.configuration.GeneralConfig;
 import chupakabr.plugins.realisticdeaths.corpse.CorpseManager;
 import chupakabr.plugins.realisticdeaths.corpse.CorpseTrait;
 import lombok.val;
@@ -12,8 +13,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import pl.mikigal.config.ConfigAPI;
 
 public class MyListener implements Listener {
+    private final GeneralConfig cfg = ConfigAPI.getConfiguration(GeneralConfig.class);
 
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
@@ -28,17 +31,17 @@ public class MyListener implements Listener {
 
     @EventHandler
     public void onPlayerRespawn(PlayerRespawnEvent event) {
-        if (!RealisticDeaths.cfg().getBoolean("custom-respawn.enable")) return;
+        if (!cfg.getCustomRespawn()) return;
 
         val player = event.getPlayer();
         if (!player.getScoreboardTags().contains("death")) return;
         player.removeScoreboardTag("death");
 
         Bukkit.getScheduler().runTaskLater(RealisticDeaths.getInstance(), () -> {
-            player.setHealth(RealisticDeaths.cfg().getDouble("custom-respawn.respawn-health"));
-            player.setFoodLevel(RealisticDeaths.cfg().getInt("custom-respawn.respawn-food"));
+            player.setHealth(cfg.getRespHealth());
+            player.setFoodLevel(cfg.getRespFood());
 
-            player.addPotionEffects(RealisticDeaths.cfg().gerEffectList("custom-respawn.respawn-effects"));
+            player.addPotionEffects(cfg.getRespEffects());
         }, 5);
     }
 

@@ -38,11 +38,11 @@ public class CorpseManager {
         var npc = CitizensAPI.getNPCRegistry().createNPC(EntityType.PLAYER, player.getName());
 
         Equipment equipmentTrait = npc.getOrAddTrait(Equipment.class);
-        equipmentTrait.set(4, check(player.getInventory().getBoots()));
-        equipmentTrait.set(3, check(player.getInventory().getLeggings()));
-        equipmentTrait.set(2, check(player.getInventory().getChestplate()));
-        equipmentTrait.set(1, check(player.getInventory().getHelmet()));
-        equipmentTrait.set(5, check(player.getInventory().getItemInOffHand()));
+        equipmentTrait.set(Equipment.EquipmentSlot.BOOTS, check(player.getInventory().getBoots()));
+        equipmentTrait.set(Equipment.EquipmentSlot.LEGGINGS, check(player.getInventory().getLeggings()));
+        equipmentTrait.set(Equipment.EquipmentSlot.CHESTPLATE, check(player.getInventory().getChestplate()));
+        equipmentTrait.set(Equipment.EquipmentSlot.HELMET, check(player.getInventory().getHelmet()));
+        equipmentTrait.set(Equipment.EquipmentSlot.OFF_HAND, check(player.getInventory().getItemInOffHand()));
 
         npc.getOrAddTrait(Inventory.class).setContents(check(player.getInventory().getContents()));
         npc.getOrAddTrait(EntityPoseTrait.class).setPose(EntityPoseTrait.EntityPose.SWIMMING);

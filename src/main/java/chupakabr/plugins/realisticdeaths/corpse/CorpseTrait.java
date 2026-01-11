@@ -1,6 +1,7 @@
 package chupakabr.plugins.realisticdeaths.corpse;
 
 import chupakabr.plugins.realisticdeaths.RealisticDeaths;
+import chupakabr.plugins.realisticdeaths.configuration.GeneralConfig;
 import dev.geco.gsit.api.GSitAPI;
 import lombok.val;
 import net.citizensnpcs.api.event.NPCRightClickEvent;
@@ -12,6 +13,7 @@ import net.citizensnpcs.api.trait.trait.Inventory;
 import net.citizensnpcs.api.util.DataKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import pl.mikigal.config.ConfigAPI;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -19,8 +21,10 @@ import java.util.stream.Stream;
 
 @TraitName("corpse")
 public class CorpseTrait extends Trait {
+    private final GeneralConfig cfg = ConfigAPI.getConfiguration(GeneralConfig.class);
+
     @Persist("realisticcorpse.corpse")
-    private long timer = RealisticDeaths.cfg().getLong("corpse-lifetime");
+    private long timer = cfg.getCorpseLifetime();
 
     public CorpseTrait() {
         super("corpse");
@@ -47,7 +51,7 @@ public class CorpseTrait extends Trait {
     public void onSpawn() {
         CorpseManager.get().getCorpses().add(npc);
         val player = (Player) npc.getEntity();
-        if (RealisticDeaths.isGSitEnabled()) GSitAPI.setCanPlayerSit(player, false);
+        if (RealisticDeaths.isGSitEnabled()) GSitAPI.setPlayerCanUsePlayerSit(player.getUniqueId(), false);
     }
 
     @Override
@@ -60,7 +64,7 @@ public class CorpseTrait extends Trait {
         this.timer = key.getLong("timer");
 
         val player = (Player) npc.getEntity();
-        if (RealisticDeaths.isGSitEnabled()) GSitAPI.setCanPlayerSit(player, false);
+        if (RealisticDeaths.isGSitEnabled()) GSitAPI.setPlayerCanUsePlayerSit(player.getUniqueId(), false);
     }
 
     @EventHandler
@@ -70,16 +74,16 @@ public class CorpseTrait extends Trait {
         if (player.isSneaking()) {
             val equipment = event.getNPC().getOrAddTrait(Equipment.class);
 
-            for (int i = 1; i <= 5; i++) {
-                if (equipment.get(i) == null) continue;
+            for (Equipment.EquipmentSlot slot : Equipment.EquipmentSlot.values()) {
+                if (equipment.get(slot) == null) continue;
                 val inv = player.getInventory();
-                val item = equipment.get(i);
+                val item = equipment.get(slot);
 
                 if (Arrays.stream(inv.getStorageContents()).noneMatch(Objects::isNull)) {
                     player.getWorld().dropItemNaturally(player.getLocation(), item);
                 } else inv.addItem(item);
 
-                equipment.set(i, null);
+                equipment.set(slot, null);
                 break;
             }
 
