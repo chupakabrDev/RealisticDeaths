@@ -58,7 +58,7 @@
                 <artifactId>maven-shade-plugin</artifactId>
                 <version>3.5.3</version>
                 <configuration>
-                    <outputFile>${test.server.path}/${project.name} v.${project.version}.jar</outputFile>
+                    <outputFile>${project.build.directory}/${project.name} v.${project.version}.jar</outputFile>
                 </configuration>
                 <executions>
                     <execution>
