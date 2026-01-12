@@ -4,7 +4,6 @@ import chupakabr.plugins.realisticdeaths.configuration.GeneralConfig;
 import chupakabr.plugins.realisticdeaths.corpse.CorpseTrait;
 import chupakabr.plugins.realisticdeaths.listener.MyListener;
 import chupakabr.plugins.util.ChupakabrPlugin;
-import lombok.val;
 import net.citizensnpcs.api.CitizensAPI;
 import net.citizensnpcs.api.trait.TraitInfo;
 import org.bukkit.Bukkit;
@@ -28,8 +27,7 @@ public final class RealisticDeaths extends ChupakabrPlugin {
     }
 
     public static boolean isGSitEnabled() {
-        val gSit = Bukkit.getPluginManager().getPlugin("GSit");
-        return gSit != null && gSit.isEnabled();
+        return Bukkit.getPluginManager().isPluginEnabled("GSit");
     }
 
     private void initConfigs() {
