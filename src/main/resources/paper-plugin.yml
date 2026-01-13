@@ -3,14 +3,3 @@ version: ${project.version}
 main: chupakabr.plugins.realisticdeaths.RealisticDeaths
 api-version: '1.21.11'
 author: chupakabr
-
-dependencies:
-  server:
-    Citizens:
-      load: BEFORE
-      required: true
-      join-classpath: true
-    GSit:
-      load: BEFORE
-      required: false
-      join-classpath: true
