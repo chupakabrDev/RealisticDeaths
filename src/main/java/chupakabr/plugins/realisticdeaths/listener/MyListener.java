@@ -7,6 +7,7 @@ import chupakabr.plugins.realisticdeaths.corpse.CorpseTrait;
 import lombok.val;
 import net.citizensnpcs.api.trait.trait.Inventory;
 import org.bukkit.Bukkit;
+import org.bukkit.damage.DamageType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -23,7 +24,7 @@ public class MyListener implements Listener {
         val player = event.getEntity();
         player.addScoreboardTag("death");
 
-        if (event.getDrops().isEmpty()) return;
+        if (event.getDrops().isEmpty() || event.getDamageSource().getDamageType() == DamageType.OUT_OF_WORLD) return;
         event.getDrops().clear();
 
         CorpseManager.get().spawnCorpse(player);

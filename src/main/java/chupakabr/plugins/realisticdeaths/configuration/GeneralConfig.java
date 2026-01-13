@@ -11,6 +11,16 @@ import java.util.List;
 @ConfigName("config")
 public interface GeneralConfig extends Config {
 
+    @Comment("Будет ли труп получать урон в лаве(1 единица урона за тик)")
+    default boolean getCorpseLavaDamage() {
+        return true;
+    }
+
+    @Comment("Максимальное кол-во урона который может получить труп, после чего исчезнет(типы урона для трупа определены отдельно)")
+    default int getCorpseMaxHealth() {
+        return 12000;
+    }
+    
     @Comment("Время существования трупа, после истечения которого труп пропадет и все вещи выпадут в мир, в тиках")
     default int getCorpseLifetime() {
         return 1200;

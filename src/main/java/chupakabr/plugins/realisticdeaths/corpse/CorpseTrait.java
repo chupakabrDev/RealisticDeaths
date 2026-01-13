@@ -25,6 +25,8 @@ public class CorpseTrait extends Trait {
 
     @Persist("realisticcorpse.corpse")
     private long timer = cfg.getCorpseLifetime();
+    @Persist("realisticcorpse.corpse")
+    private long health = cfg.getCorpseMaxHealth();
 
     public CorpseTrait() {
         super("corpse");
@@ -35,6 +37,7 @@ public class CorpseTrait extends Trait {
         val equipment = getEquipmentTrait().getEquipment();
 
         if (Stream.concat(Arrays.stream(inventory), Arrays.stream(equipment)).allMatch(Objects::isNull)) {
+            getInventoryTrait().getInventoryView().close();
             npc.destroy();
         }
     }
@@ -57,11 +60,13 @@ public class CorpseTrait extends Trait {
     @Override
     public void save(DataKey key) {
         key.setLong("timer", timer);
+        key.setLong("health", health);
     }
 
     @Override
     public void load(DataKey key) {
         this.timer = key.getLong("timer");
+        this.health = key.getLong("health");
 
         val player = (Player) npc.getEntity();
         if (RealisticDeaths.isGSitEnabled()) GSitAPI.setPlayerCanUsePlayerSit(player.getUniqueId(), false);
@@ -95,9 +100,16 @@ public class CorpseTrait extends Trait {
 
     @Override
     public void run() {
-        if (timer <= 0) {
-            val player = (Player) npc.getEntity();
-            val location = player.getLocation();
+        val player = (Player) npc.getEntity();
+        if (player == null)
+            return;
+
+        if (player.isInLava() && cfg.getCorpseLavaDamage()) {
+            health--;
+        }
+
+        if (timer <= 0 || health < 1) {
+            getInventoryTrait().getInventoryView().close();
 
             val inventory = getInventoryTrait().getContents();
             val equipment = getEquipmentTrait().getEquipment();
@@ -108,10 +120,8 @@ public class CorpseTrait extends Trait {
             val b = Arrays.stream(equipment).filter(Objects::nonNull);
             val items = Stream.concat(a, b).toList();
 
-            items.forEach(item -> player.getWorld().dropItemNaturally(location, item));
-
+            items.forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
             CorpseManager.get().getCorpses().remove(npc);
-
             this.npc.destroy();
         } else {
             timer--;
