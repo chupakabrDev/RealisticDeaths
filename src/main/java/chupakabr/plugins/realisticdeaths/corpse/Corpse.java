@@ -2,6 +2,7 @@ package chupakabr.plugins.realisticdeaths.corpse;
 
 import chupakabr.plugins.realisticdeaths.configuration.GeneralConfig;
 import chupakabr.plugins.util.ChupakabrPlugin;
+import lombok.SneakyThrows;
 import lombok.val;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -18,20 +19,21 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.InventoryView;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.*;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 import pl.mikigal.config.ConfigAPI;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 @SuppressWarnings("UnstableApiUsage")
 public class Corpse extends BukkitRunnable implements Listener {
+    private static final List<EntityRemoveEvent.Cause> removeReason = List.of(EntityRemoveEvent.Cause.OUT_OF_WORLD, EntityRemoveEvent.Cause.DEATH);
     public static final NamespacedKey INVENTORY_KEY = new NamespacedKey(ChupakabrPlugin.getInstance(), "corpse_inventory");
     public static final NamespacedKey TIMER_KEY = new NamespacedKey(ChupakabrPlugin.getInstance(), "corpse_timer");
     public static final NamespacedKey HEALTH_KEY = new NamespacedKey(ChupakabrPlugin.getInstance(), "corpse_health");
@@ -62,8 +64,8 @@ public class Corpse extends BukkitRunnable implements Listener {
             val mannequinEquipment = mannequin.getEquipment();
             val plEquipment = pl.getEquipment();
 
-            mannequinEquipment.setItemInOffHand(CorpseUtils.check(mannequinEquipment.getItemInOffHand()));
-            mannequinEquipment.setItemInMainHand(CorpseUtils.check(mannequinEquipment.getItemInMainHand()));
+            mannequinEquipment.setItemInOffHand(CorpseUtils.check(plEquipment.getItemInOffHand()));
+            mannequinEquipment.setItemInMainHand(CorpseUtils.check(plEquipment.getItemInMainHand()));
             mannequinEquipment.setArmorContents(CorpseUtils.check(plEquipment.getArmorContents()));
         });
 
@@ -77,11 +79,11 @@ public class Corpse extends BukkitRunnable implements Listener {
     }
 
     public void openCorpseInventory(Player pl) {
-        val contents = retrieveInventory();
+        val inventory = retrieveInventory();
         val invName = Component.text("Труп ").children(List.of(Objects.requireNonNull(corpse.customName())));
 
         val inv = Bukkit.createInventory(null, 9 * 4, invName);
-        inv.setContents(contents);
+        inv.setContents(inventory);
 
         views.add(pl.openInventory(inv));
     }
@@ -90,7 +92,7 @@ public class Corpse extends BukkitRunnable implements Listener {
         val inventory = retrieveInventory();
         val equipment = corpse.getEquipment();
 
-        val isEmpty = Stream.of(
+        val isEquipEmpty = Stream.of(
                         Arrays.stream(inventory),
                         Arrays.stream(equipment.getArmorContents()),
                         Stream.of(equipment.getItemInMainHand(), equipment.getItemInOffHand())
@@ -98,13 +100,13 @@ public class Corpse extends BukkitRunnable implements Listener {
                 .flatMap(s -> s)
                 .allMatch(ItemStack::isEmpty);
 
-        if (isEmpty)
+        if (isEquipEmpty)
             cancel();
     }
 
     @EventHandler
     public void onCorpseClick(PlayerInteractAtEntityEvent event) {
-        if (event.getRightClicked() != corpse)
+        if (event.getRightClicked() != corpse || event.getHand() == EquipmentSlot.HAND)
             return;
 
         val pl = event.getPlayer();
@@ -151,7 +153,10 @@ public class Corpse extends BukkitRunnable implements Listener {
 
     @EventHandler
     public void onRemove(EntityRemoveEvent event) {
-        if (!event.getCause().equals(EntityRemoveEvent.Cause.PLUGIN))
+        if (event.getEntity() != corpse)
+            return;
+
+        if (removeReason.contains(event.getCause()) || (event.getCause() == EntityRemoveEvent.Cause.PLUGIN && !isCancelled()))
             cancel();
     }
 
@@ -170,15 +175,13 @@ public class Corpse extends BukkitRunnable implements Listener {
             val inventory = retrieveInventory();
             val equipment = corpse.getEquipment();
 
-            val items = Stream.of(
+            Stream.of(
                             Arrays.stream(inventory),
                             Arrays.stream(equipment.getArmorContents()),
                             Stream.of(equipment.getItemInMainHand(), equipment.getItemInOffHand())
                     )
                     .flatMap(s -> s)
-                    .toList();
-
-            items.forEach(item -> corpse.getWorld().dropItemNaturally(corpse.getLocation(), item));
+                    .forEach(item -> corpse.getWorld().dropItemNaturally(corpse.getLocation(), item));
             cancel();
         } else {
             decrementTimer();
@@ -232,6 +235,7 @@ public class Corpse extends BukkitRunnable implements Listener {
         update();
     }
 
+    @SneakyThrows
     @NotNull
     private ItemStack[] retrieveInventory() {
         val data = corpse.getPersistentDataContainer().get(INVENTORY_KEY, PersistentDataType.STRING);
@@ -241,12 +245,13 @@ public class Corpse extends BukkitRunnable implements Listener {
         return CorpseUtils.deserialize(data);
     }
 
+    @SneakyThrows
     private void saveInventory(ItemStack @NotNull [] items) {
         corpse.getPersistentDataContainer().set(INVENTORY_KEY, PersistentDataType.STRING, CorpseUtils.serialize(items));
     }
 
     private void saveInventory(@NotNull PlayerInventory inv) {
-        val contents = inv.getStorageContents();
+        val contents = Arrays.copyOf(inv.getContents(), 36);
         contents[inv.getHeldItemSlot()] = null;
 
         saveInventory(contents);
