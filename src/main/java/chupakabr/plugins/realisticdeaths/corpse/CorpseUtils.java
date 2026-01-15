@@ -9,8 +9,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.io.*;
-import java.util.*;
+import java.util.Base64;
 
 @SuppressWarnings("UnstableApiUsage")
 @UtilityClass
