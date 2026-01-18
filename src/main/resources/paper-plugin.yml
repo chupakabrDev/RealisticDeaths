@@ -1,5 +1,5 @@
 name: ${project.name}
 version: ${project.version}
 main: chupakabr.plugins.realisticdeaths.RealisticDeaths
-api-version: '1.21.11'
+api-version: '1.21.9'
 author: chupakabr
