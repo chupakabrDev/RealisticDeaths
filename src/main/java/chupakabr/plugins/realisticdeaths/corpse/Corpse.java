@@ -6,6 +6,7 @@ import lombok.SneakyThrows;
 import lombok.val;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Player;
@@ -109,10 +110,11 @@ public class Corpse extends BukkitRunnable implements Listener {
 
     @EventHandler
     public void onCorpseClick(PlayerInteractAtEntityEvent event) {
-        if (event.getRightClicked() != corpse || event.getHand() == EquipmentSlot.HAND)
+        val pl = event.getPlayer();
+
+        if (event.getRightClicked() != corpse || event.getHand() == EquipmentSlot.HAND || pl.getGameMode() == GameMode.SPECTATOR)
             return;
 
-        val pl = event.getPlayer();
 
         if (pl.isSneaking()) {
             val plEquipment = pl.getEquipment();

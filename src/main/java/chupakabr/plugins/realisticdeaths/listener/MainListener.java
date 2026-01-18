@@ -30,7 +30,7 @@ public class MainListener implements Listener {
         if (!cfg.getCustomRespawn()) return;
 
         val player = event.getPlayer();
-        if (event.getRespawnReason() != PlayerRespawnEvent.RespawnReason.DEATH) return;
+        if (event.getRespawnReason() != PlayerRespawnEvent.RespawnReason.DEATH || player.getGameMode().isInvulnerable()) return;
 
         Bukkit.getScheduler().runTaskLater(RealisticDeaths.getInstance(), () -> {
             player.setHealth(cfg.getRespHealth());
