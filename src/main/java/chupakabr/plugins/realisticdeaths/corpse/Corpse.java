@@ -143,17 +143,17 @@ public class Corpse extends BukkitRunnable implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onCloseInventory(InventoryCloseEvent event) {
-        closeView(event.getView());
+        onCloseView(event.getView());
     }
 
     @EventHandler
     public void onDeath(PlayerDeathEvent event) {
-        closeView(event.getPlayer().getOpenInventory());
+        onCloseView(event.getPlayer().getOpenInventory());
     }
 
     @EventHandler
     public void onLeave(PlayerQuitEvent event) {
-        closeView(event.getPlayer().getOpenInventory());
+        onCloseView(event.getPlayer().getOpenInventory());
     }
 
     @EventHandler
@@ -177,6 +177,8 @@ public class Corpse extends BukkitRunnable implements Listener {
         }
 
         if (getTimer() <= 0 || getHealth() < 1) {
+            cancel();
+
             val inventory = retrieveInventory();
             val equipment = corpse.getEquipment();
 
@@ -187,7 +189,6 @@ public class Corpse extends BukkitRunnable implements Listener {
                     )
                     .flatMap(s -> s)
                     .forEach(item -> corpse.getWorld().dropItemNaturally(corpse.getLocation(), item));
-            cancel();
         } else {
             decrementTimer();
         }
@@ -196,10 +197,15 @@ public class Corpse extends BukkitRunnable implements Listener {
     @Override
     public synchronized void cancel() throws IllegalStateException {
         super.cancel();
-        views.forEach(InventoryView::close);
+        HandlerList.unregisterAll(this);
+
+        for (val next : views) {
+            next.close();
+            saveInventory(next.getTopInventory().getContents());
+        }
+
         views.clear();
         corpse.remove();
-        HandlerList.unregisterAll(this);
     }
 
     private int getTimer() {
@@ -230,7 +236,7 @@ public class Corpse extends BukkitRunnable implements Listener {
         corpse.getPersistentDataContainer().set(HEALTH_KEY, PersistentDataType.INTEGER, getHealth() - 1);
     }
 
-    private void closeView(InventoryView view) {
+    private void onCloseView(InventoryView view) {
         if (!views.contains(view))
             return;
 
