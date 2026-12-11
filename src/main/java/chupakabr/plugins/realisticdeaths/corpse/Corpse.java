@@ -2,6 +2,7 @@ package chupakabr.plugins.realisticdeaths.corpse;
 
 import chupakabr.plugins.realisticdeaths.configuration.GeneralConfig;
 import chupakabr.plugins.util.ChupakabrPlugin;
+import chupakabr.plugins.util.configuration.ConfigHelper;
 import lombok.SneakyThrows;
 import lombok.val;
 import net.kyori.adventure.text.Component;
@@ -27,7 +28,6 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
-import pl.mikigal.config.ConfigAPI;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -45,7 +45,7 @@ public class Corpse extends BukkitRunnable implements Listener {
     @NotNull
     private final Mannequin corpse;
     private final List<InventoryView> views = new ArrayList<>();
-    private final GeneralConfig cfg = ConfigAPI.getConfiguration(GeneralConfig.class);
+    private final GeneralConfig cfg = ConfigHelper.getConfig(GeneralConfig.class);
 
     public Corpse(@NotNull Mannequin corpse) {
         this.corpse = corpse;
@@ -172,7 +172,7 @@ public class Corpse extends BukkitRunnable implements Listener {
             return;
         }
 
-        if (corpse.isInLava() && cfg.getCorpseLavaDamage()) {
+        if (corpse.isInLava() && cfg.isCorpseLavaDamage()) {
             decrementHealth();
         }
 
